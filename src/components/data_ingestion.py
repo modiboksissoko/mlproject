@@ -4,6 +4,8 @@ import sys
 from src.logger import logging
 from src.exception import customException
 
+from src.components.data_transformation import DataTransformation
+
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
@@ -39,8 +41,3 @@ class DataIngestion:
             )
         except Exception as e:
             raise customException(e, sys)
-
-
-if __name__== "__main__":
-    obj = DataIngestion()
-    obj.initiate_data_ingestion()

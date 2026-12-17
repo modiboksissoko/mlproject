@@ -1,0 +1,46 @@
+import os
+import sys
+
+from src.logger import logging
+from src.exception import customException
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+
+from dataclasses import dataclass
+
+@dataclass
+class DataIngestionConfig:
+    train_path:str = os.path.join("data", "train.csv")
+    test_path:str = os.path.join("data", "test.csv")
+    raw_path:str = os.path.join("data", "raw.csv")
+
+class DataIngestion:
+    def __init__(self):
+        self.data_config = DataIngestionConfig()
+
+    def initiate_data_ingestion(self):
+
+        try:
+            logging.info("Dans la méthode d'initialisation de data ingestion")
+            os.makedirs(os.path.dirname(self.data_config.train_path), exist_ok= True)
+            logging.info("Repertoire data creé avec succès - Récuperation des données brutes sous forme de dataFrame")
+            df = pd.read_csv("notebook\data\stud.csv")
+            logging.info("Récupération des donnés brutes avec succès - Séparation du train set et test set")
+            train_set, test_set = train_test_split(df, test_size = 0.2, random_state= 42)
+            logging.info("Train et Test splitting avec succès - Sauvegarde des fichiers")
+            train_set.to_csv(self.data_config.train_path, index = False, header= True)
+            test_set.to_csv(self.data_config.test_path, index = False, header= True)
+            df.to_csv(self.data_config.raw_path, index = False, header= True)
+
+            return(
+                self.data_config.train_path,
+                self.data_config.test_path
+            )
+        except Exception as e:
+            raise customException(e, sys)
+
+
+if __name__== "__main__":
+    obj = DataIngestion()
+    obj.initiate_data_ingestion()

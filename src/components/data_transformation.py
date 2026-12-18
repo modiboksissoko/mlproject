@@ -91,7 +91,6 @@ class DataTransformation:
             return(
                 train_array,
                 test_array,
-                self.data_transformation_config.preprocessor_obj_filepath
             )
         except Exception as e:
             raise customException(e, sys)

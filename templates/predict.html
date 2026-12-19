@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Faire une prédiction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #eef2f7;
+        --surface: #ffffff;
+        --ink: #14213d;
+        --muted: #5b6784;
+        --line: #d5dcea;
+        --accent: #2f5bea;
+        --accent-dark: #2447c0;
+        --mark: #ffd60a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        line-height: 1.5;
+      }
+      .page {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 24px 20px 64px;
+      }
+      h1,
+      h2,
+      .score,
+      .brand {
+        font-family: "Bricolage Grotesque", system-ui, sans-serif;
+        letter-spacing: -0.02em;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 1.15rem;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      nav {
+        padding: 0 0 36px;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 4vw, 2.6rem);
+        line-height: 1.1;
+        margin: 0 0 10px;
+      }
+      .intro {
+        color: var(--muted);
+        max-width: 56ch;
+        margin: 0 0 36px;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      form,
+      .result {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 28px;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 0 0 26px;
+      }
+      legend {
+        font-family: "Bricolage Grotesque", system-ui, sans-serif;
+        font-weight: 700;
+        font-size: 1.05rem;
+        padding: 0 0 12px;
+        margin-bottom: 4px;
+        width: 100%;
+        border-bottom: 1px solid var(--line);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 16px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field.full {
+        grid-column: 1 / -1;
+      }
+      label {
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      select,
+      input[type="number"] {
+        width: 100%;
+        padding: 10px 12px;
+        font: inherit;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      select:focus,
+      input:focus,
+      button:focus-visible {
+        outline: 3px solid rgba(47, 91, 234, 0.35);
+        outline-offset: 1px;
+        border-color: var(--accent);
+      }
+
+      button {
+        width: 100%;
+        padding: 14px 18px;
+        font: inherit;
+        font-weight: 700;
+        color: #fff;
+        background: var(--accent);
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--accent-dark);
+      }
+
+      .result {
+        position: sticky;
+        top: 24px;
+      }
+      .result h2 {
+        font-size: 1.05rem;
+        margin: 0 0 18px;
+      }
+      .score {
+        font-size: 4.5rem;
+        font-weight: 700;
+        line-height: 1;
+        margin: 0;
+      }
+      .score span {
+        font-size: 1.4rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .score mark {
+        background: linear-gradient(transparent 62%, var(--mark) 62%);
+        color: inherit;
+      }
+      .bar {
+        height: 10px;
+        background: var(--bg);
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 20px 0 10px;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        border-radius: 999px;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin: 0;
+      }
+
+      @media (max-width: 820px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .result {
+          position: static;
+          order: -1;
+        }
+      }
+      @media (max-width: 520px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        form,
+        .result {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <nav>
+        <a class="brand" href="{{ url_for('index') }}">Math Score</a>
+      </nav>
+
+      <h1>Prédire le score en mathématiques</h1>
+      <p class="intro">
+        Renseignez le profil de l'étudiant et ses notes de lecture et
+        d'écriture. Le modèle estime sa note en maths sur 100.
+      </p>
+
+      <div class="layout">
+        <form action="{{ url_for('predictiondata') }}" method="post">
+          <fieldset>
+            <legend>Profil</legend>
+            <div class="grid">
+              <div class="field">
+                <label for="gender">Genre</label>
+                <select id="gender" name="gender" required>
+                  <option value="" disabled selected>Choisir</option>
+                  <option value="male">Homme</option>
+                  <option value="female">Femme</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="race_ethnicity">Groupe ethnique</label>
+                <select id="race_ethnicity" name="race_ethnicity" required>
+                  <option value="" disabled selected>Choisir</option>
+                  <option value="group A">Groupe A</option>
+                  <option value="group B">Groupe B</option>
+                  <option value="group C">Groupe C</option>
+                  <option value="group D">Groupe D</option>
+                  <option value="group E">Groupe E</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="parental_level_of_education"
+                  >Niveau d'études des parents</label
+                >
+                <select
+                  id="parental_level_of_education"
+                  name="parental_level_of_education"
+                  required
+                >
+                  <option value="" disabled selected>Choisir</option>
+                  <option value="some high school">Lycée non terminé</option>
+                  <option value="high school">Lycée</option>
+                  <option value="some college">
+                    Études supérieures non terminées
+                  </option>
+                  <option value="associate's degree">Bac +2</option>
+                  <option value="bachelor's degree">Licence</option>
+                  <option value="master's degree">Master</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Contexte scolaire</legend>
+            <div class="grid">
+              <div class="field">
+                <label for="lunch">Repas</label>
+                <select id="lunch" name="lunch" required>
+                  <option value="" disabled selected>Choisir</option>
+                  <option value="standard">Standard</option>
+                  <option value="free/reduced">Gratuit ou réduit</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="test_preparation_course"
+                  >Cours de préparation</label
+                >
+                <select
+                  id="test_preparation_course"
+                  name="test_preparation_course"
+                  required
+                >
+                  <option value="" disabled selected>Choisir</option>
+                  <option value="none">Aucun</option>
+                  <option value="completed">Suivi</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Notes</legend>
+            <div class="grid">
+              <div class="field">
+                <label for="reading_score">Lecture (0 à 100)</label>
+                <input
+                  id="reading_score"
+                  name="reading_score"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="writing_score">Écriture (0 à 100)</label>
+                <input
+                  id="writing_score"
+                  name="writing_score"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  required
+                />
+              </div>
+            </div>
+          </fieldset>
+
+          <button type="submit">Prédire la note de maths</button>
+        </form>
+
+        <aside class="result" aria-live="polite">
+          <h2>Note estimée en maths</h2>
+          {% if results is defined and results is not none %}
+          <p class="score">
+            <mark>{{ '%.1f'|format(results) }}</mark> <span>/ 100</span>
+          </p>
+          <div class="bar" role="img" aria-label="Score estimé">
+            <i style="width: {{ [[results, 0]|max, 100]|min }}%"></i>
+          </div>
+          <p class="hint">
+            Estimation du modèle à partir des informations saisies.
+          </p>
+          {% else %}
+          <p class="hint">
+            Remplissez le formulaire puis lancez la prédiction. Le résultat
+            s'affichera ici.
+          </p>
+          {% endif %}
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

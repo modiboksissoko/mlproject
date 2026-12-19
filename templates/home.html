@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prédiction du score en maths</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #eef2f7;
+        --surface: #ffffff;
+        --ink: #14213d;
+        --muted: #5b6784;
+        --line: #d5dcea;
+        --accent: #2f5bea;
+        --accent-dark: #2447c0;
+        --mark: #ffd60a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        line-height: 1.5;
+      }
+      h1,
+      h2,
+      h3,
+      .score,
+      .brand {
+        font-family: "Bricolage Grotesque", system-ui, sans-serif;
+        letter-spacing: -0.02em;
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 24px 0;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 1.15rem;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .btn {
+        display: inline-block;
+        padding: 13px 22px;
+        font-weight: 700;
+        color: #fff;
+        background: var(--accent);
+        border-radius: 8px;
+        text-decoration: none;
+      }
+      .btn:hover {
+        background: var(--accent-dark);
+      }
+      .btn.small {
+        padding: 9px 16px;
+        font-size: 0.92rem;
+      }
+      .btn:focus-visible {
+        outline: 3px solid rgba(47, 91, 234, 0.35);
+        outline-offset: 2px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 48px;
+        align-items: center;
+        padding: 56px 0 72px;
+      }
+      h1 {
+        font-size: clamp(2.2rem, 5vw, 3.5rem);
+        line-height: 1.05;
+        margin: 0 0 18px;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 1.1rem;
+        max-width: 46ch;
+        margin: 0 0 28px;
+      }
+
+      .sample {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 28px;
+      }
+      .sample p {
+        margin: 0;
+      }
+      .sample .title {
+        font-weight: 600;
+        margin-bottom: 14px;
+      }
+      .score {
+        font-size: 4.5rem;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .score span {
+        font-size: 1.4rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .score mark {
+        background: linear-gradient(transparent 62%, var(--mark) 62%);
+        color: inherit;
+      }
+      .bar {
+        height: 10px;
+        background: var(--bg);
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 20px 0 14px;
+      }
+      .bar i {
+        display: block;
+        width: 72%;
+        height: 100%;
+        background: var(--accent);
+        border-radius: 999px;
+      }
+      .sample .note {
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      section {
+        padding: 24px 0 64px;
+      }
+      h2 {
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        margin: 0 0 28px;
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        counter-reset: step;
+      }
+      .steps li {
+        counter-increment: step;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 24px;
+      }
+      .steps li::before {
+        content: counter(step);
+        display: inline-grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        margin-bottom: 14px;
+        font-family: "Bricolage Grotesque", system-ui, sans-serif;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--mark);
+        border-radius: 50%;
+      }
+      .steps h3 {
+        margin: 0 0 6px;
+        font-size: 1.1rem;
+      }
+      .steps p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .inputs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0 32px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 8px 28px;
+        margin: 0;
+      }
+      .inputs div {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .inputs div:nth-last-child(-n + 2) {
+        border-bottom: 0;
+      }
+      .inputs dt {
+        font-weight: 700;
+      }
+      .inputs dd {
+        margin: 2px 0 0;
+        color: var(--muted);
+        font-size: 0.93rem;
+      }
+
+      .cta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        background: var(--ink);
+        color: #fff;
+        border-radius: 12px;
+        padding: 36px 32px;
+      }
+      .cta h2 {
+        margin: 0;
+        font-size: 1.5rem;
+      }
+      .cta .btn {
+        background: var(--mark);
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .cta .btn:hover {
+        background: #ffe14d;
+      }
+
+      footer {
+        padding: 0 0 40px;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      @media (max-width: 820px) {
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 36px;
+          padding-top: 32px;
+        }
+        .steps {
+          grid-template-columns: 1fr;
+        }
+        .cta {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+      @media (max-width: 520px) {
+        .inputs {
+          grid-template-columns: 1fr;
+          padding: 4px 20px;
+        }
+        .inputs div:nth-last-child(2) {
+          border-bottom: 1px solid var(--line);
+        }
+        .sample {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav>
+        <a class="brand" href="{{ url_for('index') }}">Math Score</a>
+        <a class="btn small" href="{{ url_for('predictiondata') }}"
+          >Faire une prédiction</a
+        >
+      </nav>
+
+      <header class="hero">
+        <div>
+          <h1>Estimez la note en maths d'un étudiant</h1>
+          <p class="lead">
+            À partir de son profil et de ses notes de lecture et d'écriture,
+            notre modèle de machine learning prédit son score en mathématiques
+            sur 100.
+          </p>
+          <a class="btn" href="{{ url_for('predictiondata') }}"
+            >Lancer une prédiction</a
+          >
+        </div>
+
+        <div class="sample" aria-label="Exemple de résultat">
+          <p class="title">Exemple de résultat</p>
+          <p class="score"><mark>72.4</mark> <span>/ 100</span></p>
+          <div class="bar"><i></i></div>
+          <p class="note">
+            Lecture 74, écriture 70, cours de préparation suivi.
+          </p>
+        </div>
+      </header>
+
+      <section>
+        <h2>Comment ça marche</h2>
+        <ol class="steps">
+          <li>
+            <h3>Remplissez le formulaire</h3>
+            <p>
+              Indiquez le profil de l'étudiant et ses notes de lecture et
+              d'écriture.
+            </p>
+          </li>
+          <li>
+            <h3>Lancez la prédiction</h3>
+            <p>
+              Le modèle traite les informations saisies et calcule une
+              estimation.
+            </p>
+          </li>
+          <li>
+            <h3>Consultez la note</h3>
+            <p>
+              Le score estimé en maths s'affiche directement à côté du
+              formulaire.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Ce que le modèle prend en compte</h2>
+        <dl class="inputs">
+          <div>
+            <dt>Genre</dt>
+            <dd>Homme ou femme</dd>
+          </div>
+          <div>
+            <dt>Groupe ethnique</dt>
+            <dd>Du groupe A au groupe E</dd>
+          </div>
+          <div>
+            <dt>Études des parents</dt>
+            <dd>Du lycée non terminé au master</dd>
+          </div>
+          <div>
+            <dt>Repas</dt>
+            <dd>Standard, gratuit ou réduit</dd>
+          </div>
+          <div>
+            <dt>Cours de préparation</dt>
+            <dd>Suivi ou non</dd>
+          </div>
+          <div>
+            <dt>Notes de lecture et d'écriture</dt>
+            <dd>Deux scores de 0 à 100</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section>
+        <div class="cta">
+          <h2>Prêt à tester le modèle ?</h2>
+          <a class="btn" href="{{ url_for('predictiondata') }}"
+            >Faire une prédiction</a
+          >
+        </div>
+      </section>
+
+      <footer>Projet de machine learning, application Flask.</footer>
+    </div>
+  </body>
+</html>

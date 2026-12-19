@@ -46,3 +46,10 @@ def evaluate(X_train, y_train, X_test, y_test, models, params):
 
     except Exception as e:
         raise customException(e, sys)
+
+def load(filepath):
+    try:
+        with open(filepath, "rb") as fileObject:
+            return dill.load(fileObject)
+    except Exception as e:
+        raise customException(e, sys)

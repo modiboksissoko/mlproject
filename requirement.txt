@@ -7,3 +7,4 @@ dataclasses
 dill
 catboost
 xgboost
+Flask

@@ -28,7 +28,7 @@ class DataIngestion:
             logging.info("Dans la méthode d'initialisation de data ingestion")
             os.makedirs(os.path.dirname(self.data_config.train_path), exist_ok= True)
             logging.info("Repertoire data creé avec succès - Récuperation des données brutes sous forme de dataFrame")
-            df = pd.read_csv("notebook\data\stud.csv")
+            df = pd.read_csv(r"notebook\data\stud.csv")
             logging.info("Récupération des donnés brutes avec succès - Séparation du train set et test set")
             train_set, test_set = train_test_split(df, test_size = 0.2, random_state= 42)
             logging.info("Train et Test splitting avec succès - Sauvegarde des fichiers")
